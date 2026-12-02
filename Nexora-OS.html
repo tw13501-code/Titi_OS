@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora OS</title>
+<style>
+:root{--accent:#4aa8ff;--glass:rgba(12,22,45,.78);--line:rgba(160,205,255,.2);--text:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;font-family:Arial,sans-serif;color:var(--text);background:#080d1c}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+#desktop{height:100vh;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 25%,#164c7c,transparent 35%),radial-gradient(circle at 25% 80%,#34205e,transparent 35%),linear-gradient(135deg,#07101f,#11102d)}
+#desktop:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(120deg,transparent 0 80px,rgba(80,160,255,.04) 81px 82px)}
+.topbar{position:absolute;top:20px;left:25px;right:25px;display:flex;justify-content:space-between;color:#b9d7ff;font-size:12px;letter-spacing:2px}
+.orb{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,white,#65d4ff,#2877ff,#6448d9);box-shadow:0 0 15px #399dff}
+.desktop-icons{position:absolute;top:75px;left:25px;display:flex;flex-direction:column;gap:12px}
+.app-icon{width:75px;min-height:75px;border:1px solid transparent;border-radius:13px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:25px;touch-action:none}
+.app-icon:hover{background:#ffffff18;border-color:var(--line)}.app-icon small{font-size:10px}
+.widget{position:absolute;padding:15px;width:220px;border:1px solid var(--line);border-radius:17px;background:var(--glass);backdrop-filter:blur(20px);box-shadow:0 15px 40px #0005}
+.widget h4{margin:0 0 10px;color:#9fbce3;font-size:10px;letter-spacing:2px}
+#clockWidget{top:75px;right:25px;width:245px}#clock{font-size:42px;font-weight:bold}
+#calendarWidget{top:220px;right:25px}#systemWidget{top:365px;right:25px}
+#notesWidget{bottom:105px;left:25px}#notes{width:100%;height:90px;background:transparent;border:0;resize:vertical;outline:0}
+#weatherWidget{bottom:105px;right:25px}.muted{color:#9baac5;font-size:11px}
+.taskbar{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);height:62px;padding:8px 15px;display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:20px;background:rgba(8,17,35,.85);backdrop-filter:blur(25px);box-shadow:0 15px 45px #0007}
+.taskbar button{width:42px;height:42px;border:0;border-radius:13px;background:#ffffff12;font-size:19px}.taskbar button:hover{background:#438fe955}.start-orb{background:#367fd955!important}
+#startMenu{position:absolute;z-index:20;bottom:90px;left:50%;transform:translateX(-50%);width:min(550px,95vw);padding:20px;border:1px solid var(--line);border-radius:22px;background:rgba(8,17,35,.94);backdrop-filter:blur(25px);box-shadow:0 20px 60px #0009}
+.hidden{display:none!important}#search{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;outline:0}
+#appGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.start-app{border:0;border-radius:12px;background:transparent;padding:15px 5px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px}
+.start-app:hover{background:#ffffff18}.start-app span{font-size:24px}
+.window{position:absolute;z-index:10;top:18%;left:25%;width:500px;height:350px;min-width:280px;min-height:200px;display:flex;flex-direction:column;resize:both;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:rgba(10,20,40,.96);backdrop-filter:blur(20px);box-shadow:0 25px 70px #0009}
+.titlebar{height:43px;flex-shrink:0;padding:0 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:#ffffff08;cursor:move;touch-action:none}
+.titlebar strong{flex:1;font-size:12px}.controls{display:flex;gap:5px}.controls button{border:0;border-radius:6px;width:25px;height:25px;background:#ffffff15}.controls .close:hover{background:#d94d67}
+.content{padding:16px;overflow:auto;flex:1}.content textarea{width:100%;height:230px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:12px;background:#ffffff0c;outline:0}
+.action{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#428ee933;margin:3px}
+.calc-display{padding:18px;text-align:right;font-size:30px;background:#ffffff0d;border-radius:10px;margin-bottom:10px;overflow-wrap:anywhere}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.calc-grid button{padding:15px;border:1px solid var(--line);border-radius:9px;background:#ffffff12}
+#toast{position:absolute;right:20px;bottom:90px;background:#101f3a;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px}
+.light{color:#17243b}.light #desktop{background:radial-gradient(circle at 70% 20%,#c5e8ff,transparent 40%),linear-gradient(135deg,#dceaff,#e8e5ff)}
+.light .widget,.light #startMenu,.light .taskbar,.light .window{background:rgba(245,249,255,.9);color:#17243b}
+@media(max-width:650px){.widget{transform:scale(.78);transform-origin:top right}#notesWidget{display:none}.desktop-icons{top:auto;bottom:100px;left:5px;flex-direction:row;flex-wrap:wrap}.window{left:5%!important;top:15%!important;width:90%!important;height:65%!important}.taskbar{bottom:8px;gap:5px;padding:6px}.taskbar button{width:38px;height:38px}}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div class="topbar"><b><span class="orb"></span> NEXORA OS</b><span id="date"></span></div>
+  <div class="desktop-icons" id="desktopIcons">
+    <button class="app-icon" data-app="files">▤<small>Files</small></button>
+    <button class="app-icon" data-app="editor">✎<small>Text Studio</small></button>
+    <button class="app-icon" data-app="calculator">＋<small>Calculator</small></button>
+    <button class="app-icon" data-app="media">♫<small>Media Player</small></button>
+    <button class="app-icon" data-app="hub">✧<small>Nexora Hub</small></button>
+    <button class="app-icon" data-app="settings">⚙<small>Settings</small></button>
+  </div>
+  <div class="widget" id="clockWidget"><h4>LOCAL TIME</h4><div id="clock">12:00</div><div class="muted" id="clockDate"></div></div>
+  <div class="widget" id="calendarWidget"><h4>CALENDAR</h4><b id="calendar"></b></div>
+  <div class="widget" id="systemWidget"><h4>SYSTEM INFORMATION</h4><p class="muted" id="systemInfo"></p><p class="muted" id="battery">Battery: Checking…</p></div>
+  <div class="widget" id="notesWidget"><h4>QUICK NOTES</h4><textarea id="notes" placeholder="Write a quick note..."></textarea><div class="muted">Saved on this device</div></div>
+  <div class="widget" id="weatherWidget"><h4>WEATHER</h4><div id="weather">Tap to check weather</div><button class="action" onclick="getWeather()">Refresh</button></div>
+  <div id="startMenu" class="hidden"><input id="search" placeholder="Search apps..." oninput="filterApps()"><div id="appGrid"></div></div>
+  <div id="windows"></div><div id="toast" class="hidden"></div>
+  <div class="taskbar">
+    <button class="start-orb" onclick="toggleStart()" title="Start">✦</button>
+    <button onclick="openApp('files')" title="Files">▤</button>
+    <button onclick="openApp('editor')" title="Text Studio">✎</button>
+    <button onclick="openApp('calculator')" title="Calculator">＋</button>
+    <button onclick="openApp('hub')" title="Nexora Hub">✧</button>
+    <button onclick="openApp('settings')" title="Settings">⚙</button>
+    <button onclick="toggleTheme()" title="Theme">◐</button>
+  </div>
+</div>
+<script>
+const apps=[["files","Files","▤"],["editor","Text Studio","✎"],["calculator","Calculator","＋"],["media","Media Player","♫"],["hub","Nexora Hub","✧"],["settings","Settings","⚙"]];
+let z=10,calc="0",windows=[];const $=s=>document.querySelector(s);
+function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$("#clockDate").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});$("#date").textContent=d.toLocaleDateString()}
+setInterval(tick,1000);tick();
+$("#notes").value=localStorage.getItem("nexoraNotes")||"";$("#notes").addEventListener("input",e=>localStorage.setItem("nexoraNotes",e.target.value));
+$("#systemInfo").textContent=(navigator.userAgentData?.platform||navigator.platform||"Browser")+" · "+screen.width+" × "+screen.height;
+if(navigator.getBattery){navigator.getBattery().then(b=>{const update=()=>$("#battery").textContent="Battery: "+Math.round(b.level*100)+"%"+(b.charging?" · Charging":"");update();b.addEventListener("levelchange",update);b.addEventListener("chargingchange",update)}).catch(()=>$("#battery").textContent="Battery information unavailable")}else $("#battery").textContent="Battery information unavailable";
+function getWeather(){if(!navigator.geolocation){$("#weather").textContent="Location not supported";return}$("#weather").textContent="Waiting for location permission…";navigator.geolocation.getCurrentPosition(async p=>{try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,weather_code&temperature_unit=fahrenheit`);const d=await r.json();$("#weather").textContent=Math.round(d.current.temperature_2m)+"°F · "+weatherName(d.current.weather_code)}catch(e){$("#weather").textContent="Weather service unavailable"}},()=>$("#weather").textContent="Location permission denied")}
+function weatherName(c){if(c===0)return"Clear";if(c<=3)return"Partly cloudy";if(c<=48)return"Fog";if(c<=67)return"Rain";if(c<=77)return"Snow";if(c<=82)return"Showers";return"Thunderstorms"}
+function toggleStart(){$("#startMenu").classList.toggle("hidden")}
+$("#appGrid").innerHTML=apps.map(a=>`<button class="start-app" data-app="${a[0]}" onclick="openApp('${a[0]}')"><span>${a[2]}</span>${a[1]}</button>`).join("");
+function filterApps(){const q=$("#search").value.toLowerCase();document.querySelectorAll(".start-app").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"flex":"none")}
+function toast(msg){$("#toast").textContent=msg;$("#toast").classList.remove("hidden");setTimeout(()=>$("#toast").classList.add("hidden"),2500)}
+function openApp(id){$("#startMenu").classList.add("hidden");const old=windows.find(w=>w.id===id);if(old){old.el.classList.remove("hidden");old.el.style.zIndex=++z;return}const app=apps.find(a=>a[0]===id);if(!app)return;let body="";
+if(id==="editor")body=`<button class="action" onclick="saveText(this)">Download text</button><textarea placeholder="Start writing..."></textarea>`;
+if(id==="calculator")body=`<div class="calc-display" id="calcDisplay">0</div><div class="calc-grid">${["AC","7","8","9","÷","4","5","6","×","1","2","3","−","0",".","+","="].map(k=>`<button onclick="calcPress('${k}')">${k}</button>`).join("")}</div>`;
+if(id==="files")body=`<p>Select local files to open them in your browser.</p><input type="file" multiple onchange="showFiles(this)"><div id="fileResults"></div>`;
+if(id==="media")body=`<p>Choose an audio or video file.</p><input type="file" accept="audio/*,video/*" onchange="playMedia(this)"><div id="mediaArea"></div>`;
+if(id==="hub")body=`<h3>Nexora Hub</h3><p>Welcome to your app and game hub.</p><button class="action" onclick="addGame()">Add browser game URL</button><div id="games"></div>`;
+if(id==="settings")body=`<h3>Personalize Nexora</h3><p>Theme</p><button class="action" onclick="toggleTheme()">Toggle dark / light</button><p>Wallpaper</p><input type="file" accept="image/*" onchange="setWallpaper(this)"><p class="muted">Your settings are stored in this browser.</p>`;
+const el=document.createElement("section");el.className="window";el.style.zIndex=++z;el.innerHTML=`<div class="titlebar"><span>${app[2]}</span><strong>${app[1]}</strong><div class="controls"><button onclick="minimize(this)">—</button><button onclick="maximize(this)">□</button><button class="close" onclick="closeWindow(this)">×</button></div></div><div class="content">${body}</div>`;$("#windows").append(el);windows.push({id,el});makeDraggable(el)}
+function closeWindow(b){const el=b.closest(".window");windows=windows.filter(w=>w.el!==el);el.remove()}
+function minimize(b){b.closest(".window").classList.add("hidden")}
+function maximize(b){const el=b.closest(".window");if(el.dataset.max==="yes"){el.style.left="25%";el.style.top="18%";el.style.width="500px";el.style.height="350px";el.dataset.max="no"}else{el.dataset.max="yes";el.style.left="10px";el.style.top="10px";el.style.width="calc(100% - 20px)";el.style.height="calc(100% - 100px)"}}
+function makeDraggable(el){const bar=el.querySelector(".titlebar");let dx=0,dy=0,drag=false;bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;drag=true;dx=e.clientX-el.offsetLeft;dy=e.clientY-el.offsetTop;bar.setPointerCapture(e.pointerId);el.style.zIndex=++z});bar.addEventListener("pointermove",e=>{if(!drag)return;el.style.left=Math.max(0,e.clientX-dx)+"px";el.style.top=Math.max(0,e.clientY-dy)+"px"});bar.addEventListener("pointerup",()=>drag=false)}
+function saveText(b){const text=b.parentElement.querySelector("textarea").value;const a=document.createElement("a");const url=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.href=url;a.download="nexora-note.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function calcPress(k){const d=$("#calcDisplay");if(k==="AC")calc="0";else if(k==="="){try{const expression=calc.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-");if(!/^[0-9.+*/ -]+$/.test(expression))throw 0;calc=String(Function('"use strict";return ('+expression+')')())}catch(e){calc="Error"}}else calc=calc==="0"?k:calc+k;d.textContent=calc}
+function showFiles(input){const host=$("#fileResults");host.innerHTML="";[...input.files].forEach(f=>{const row=document.createElement("p");row.textContent="▤ "+f.name+" · "+Math.round(f.size/1024)+" KB";host.append(row);if(f.type.startsWith("image/")){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.style.maxWidth="100%";host.append(img)}else if(f.type==="application/pdf"){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.target="_blank";a.rel="noopener";a.textContent="Open PDF";host.append(a)}})}
+function playMedia(input){const f=input.files[0];if(!f)return;const url=URL.createObjectURL(f);$("#mediaArea").innerHTML=f.type.startsWith("video/")?`<video controls style="width:100%" src="${url}"></video>`:`<audio controls src="${url}"></audio>`}
+function addGame(){const url=prompt("Enter a trusted HTTPS browser game URL:");if(!url)return;try{const u=new URL(url);if(u.protocol!=="https:")throw 0;const games=JSON.parse(localStorage.getItem("nexoraGames")||"[]");games.push(u.href);localStorage.setItem("nexoraGames",JSON.stringify(games));renderGames()}catch(e){toast("Please enter a valid HTTPS URL")}}
+function renderGames(){const host=$("#games");if(!host)return;host.innerHTML="";JSON.parse(localStorage.getItem("nexoraGames")||"[]").forEach(url=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open game";a.style.display="block";a.style.margin="10px";host.append(a)})}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("nexoraTheme",document.body.classList.contains("light")?"light":"dark")}
+if(localStorage.getItem("nexoraTheme")==="light")document.body.classList.add("light");
+function setWallpaper(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const value=r.result;$("#desktop").style.background=`url("${value}") center/cover`;try{localStorage.setItem("nexoraWallpaper",value)}catch(e){toast("Image too large to save; wallpaper applied for this session")}};r.readAsDataURL(f)}
+try{const saved=localStorage.getItem("nexoraWallpaper");if(saved)$("#desktop").style.background=`url("${saved}") center/cover`}catch(e){}
+document.addEventListener("keydown",e=>{if(e.altKey&&e.key==="Tab"){e.preventDefault();const visible=windows.filter(w=>!w.el.classList.contains("hidden"));if(visible.length){const current=visible.findIndex(w=>Number(w.el.style.zIndex)===z);visible[(current+1)%visible.length].el.style.zIndex=++z}}if(e.key==="Escape")$("#startMenu").classList.add("hidden")});
+document.querySelectorAll(".app-icon").forEach(icon=>{let start=null;icon.addEventListener("pointerdown",e=>{start={x:e.clientX,y:e.clientY,left:icon.offsetLeft,top:icon.offsetTop};icon.setPointerCapture(e.pointerId)});icon.addEventListener("pointermove",e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)>5){icon.style.position="absolute";icon.style.left=(start.left+dx)+"px";icon.style.top=(start.top+dy)+"px"}});icon.addEventListener("pointerup",()=>start=null);icon.addEventListener("dblclick",()=>openApp(icon.dataset.app))});
+renderGames();
+</script>
+</body>
+</html>
